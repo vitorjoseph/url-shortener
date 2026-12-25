@@ -17,35 +17,38 @@
 
 ## Getting started
 
-You need:
+You only need [Docker](https://docs.docker.com/get-started/get-docker/).
 
-- [PHP](https://www.php.net/downloads.php) 8.4.1 or higher, with the `curl`, `fileinfo`, `mbstring`, `openssl`, `pdo_sqlite` and `zip` extensions enabled in `php.ini`
-- [Composer](https://getcomposer.org/download/)
-
-Clone the repository and install the dependencies:
+Clone the repository and create the settings file:
 
 ```bash
 git clone https://github.com/vitorjoseph/url-shortener.git
-cd url-shortener/apps/backend
-composer install
+cd url-shortener
+cp apps/backend/.env.example apps/backend/.env
 ```
 
-Create the settings file, the application key and the database tables:
+Install the dependencies, generate the application key and create the database tables:
 
 ```bash
-cp .env.example .env
-php artisan key:generate
-php artisan migrate --force
+docker compose run --rm backend composer install
+docker compose run --rm backend php artisan key:generate
+docker compose run --rm backend php artisan migrate
 ```
 
-Start the server and open http://localhost:8000:
+Start the project and open http://localhost:8080:
 
 ```bash
-php artisan serve
+docker compose up -d
 ```
 
 Run the tests:
 
 ```bash
-php vendor/bin/phpunit
+docker compose exec backend php artisan test
+```
+
+Stop the project:
+
+```bash
+docker compose down
 ```
