@@ -12,9 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('urls', function (Blueprint $table) {
-            $table->id();         // texto com tamanho máximo
-            $table->text('original_url');                  // texto longo, sem tamanho definido
-            $table->string('short_code', 7)->unique();  // texto que não pode repetir
+            $table->id();
+            $table->text('original_url');
+            $table->string('short_code', 7)->unique();
             $table->timestamps();
         });
     }
