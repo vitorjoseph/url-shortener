@@ -43,10 +43,17 @@ Each character can be a number (0-9) or a letter (a-z, A-Z): 10 + 26 + 26 = 62 o
 
 | Length | Calculation | Possible codes | Fits 365 billion? |
 | --- | --- | --- | --- |
-| 6 | 62^6 | 56.8 billion | No |
-| 7 | 62^7 | 3.52 trillion | **Yes** |
+| 1 | 62^1 | 62 | No |
+| 2 | 62^2 | 3,844 | No |
+| 3 | 62^3 | 238,328 | No |
+| 4 | 62^4 | 14,776,336 | No |
+| 5 | 62^5 | 916,132,832 | No |
+| 6 | 62^6 | 56,800,235,584 | No |
+| 7 | 62^7 | 3,521,614,606,208 | **Yes** |
 
 The shortest length that works is **7 characters**, with room for almost 10 times the URLs needed.
+
+Very short codes can be avoided by starting the counter at a higher number. Starting at 62^3 (238,328), the first code already has 4 characters. Starting at 62^4 (14,776,336), it has 5.
 
 If the codes are random, about 1 in 10 guesses would find a valid URL after 10 years (365 billion ÷ 3.52 trillion). A short URL should not be treated as a secret.
 
