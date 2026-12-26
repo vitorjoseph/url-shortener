@@ -12,9 +12,11 @@ class UrlController extends Controller
 
     public function store(Request $request)
     {
-        $originalUrl = $request->input('url');
+        $validated = $request->validate([
+            'url' => ['required', 'url:http,https', 'max:2048'],
+        ]);
 
-        $url = $this->urlShortener->shorten($originalUrl);
+        $url = $this->urlShortener->shorten($validated['url']);
 
         return response()->json(['short_code' => $url->short_code], 201);
     }
