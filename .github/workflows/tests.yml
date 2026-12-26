@@ -1,0 +1,31 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Create the settings file
+        run: cp apps/backend/.env.example apps/backend/.env
+
+      - name: Install the dependencies
+        run: docker compose run --rm backend composer install
+
+      - name: Generate the application key
+        run: docker compose run --rm backend php artisan key:generate
+
+      - name: Check the code style
+        run: docker compose run --rm backend ./vendor/bin/pint --test
+
+      - name: Run the tests
+        run: docker compose run --rm backend php artisan test
