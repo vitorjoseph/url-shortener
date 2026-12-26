@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('urls', function (Blueprint $table) {
-            $table->id();
+            $table->id()->startingValue(238328);
             $table->text('original_url');
             $table->string('short_code', 7)->unique();
             $table->timestamps();
