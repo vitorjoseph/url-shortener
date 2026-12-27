@@ -17,6 +17,10 @@
 6. URLs must be stored for at least 10 years.
 7. The system must be highly available (24/7).
 
+## Architecture
+
+![Architecture diagram](docs/diagrams/architecture.excalidraw.png)
+
 ## Getting started
 
 You only need [Docker](https://docs.docker.com/get-started/get-docker/).
