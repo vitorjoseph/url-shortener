@@ -49,4 +49,14 @@ class UrlTest extends TestCase
         $response = $this->get('/url_inexistente');
         $response->assertStatus(404);
     }
+
+    public function test_limits_shorten_requests(): void
+    {
+        for ($i = 1; $i <= 10; $i++) {
+            $this->post('/api/urls', ['url' => 'banana']);
+        }
+
+        $response = $this->post('/api/urls', ['url' => 'banana']);
+        $response->assertStatus(429);
+    }
 }
