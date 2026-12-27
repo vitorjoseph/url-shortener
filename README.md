@@ -29,11 +29,12 @@ cd url-shortener
 cp apps/backend/.env.example apps/backend/.env
 ```
 
-Install the dependencies, generate the application key and create the database tables:
+Install the dependencies, generate the secret keys and create the database tables:
 
 ```bash
 docker compose run --rm backend composer install
 docker compose run --rm backend php artisan key:generate
+docker compose run --rm backend php artisan short-code:key
 docker compose run --rm backend php artisan migrate
 ```
 
