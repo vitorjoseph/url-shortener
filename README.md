@@ -1,5 +1,7 @@
 # URL Shortener
 
+[![Tests](https://github.com/vitorjoseph/url-shortener/actions/workflows/tests.yml/badge.svg)](https://github.com/vitorjoseph/url-shortener/actions/workflows/tests.yml)
+
 ## Functional requirements
 
 1. **URL shortening:** given a long URL, return a much shorter URL.
@@ -27,11 +29,12 @@ cd url-shortener
 cp apps/backend/.env.example apps/backend/.env
 ```
 
-Install the dependencies, generate the application key and create the database tables:
+Install the dependencies, generate the secret keys and create the database tables:
 
 ```bash
 docker compose run --rm backend composer install
 docker compose run --rm backend php artisan key:generate
+docker compose run --rm backend php artisan short-code:key
 docker compose run --rm backend php artisan migrate
 ```
 

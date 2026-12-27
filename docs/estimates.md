@@ -53,9 +53,9 @@ Each character can be a number (0-9) or a letter (a-z, A-Z): 10 + 26 + 26 = 62 o
 
 The shortest length that works is **7 characters**, with room for almost 10 times the URLs needed.
 
-Very short codes can be avoided by starting the counter at a higher number. Starting at 62^3 (238,328), the first code already has 4 characters. Starting at 62^4 (14,776,336), it has 5.
+Every code has exactly 7 characters. Leaving out the shorter ones costs only 1.6% of the total (62^6 ÷ 62^7), so 3,464,814,370,624 codes remain.
 
-If the codes are random, about 1 in 10 guesses would find a valid URL after 10 years (365 billion ÷ 3.52 trillion). A short URL should not be treated as a secret.
+The codes look random, so about 1 in 10 guesses would find a valid URL after 10 years (365 billion ÷ 3.46 trillion). A short URL should not be treated as a secret.
 
 ## Requests per second
 
