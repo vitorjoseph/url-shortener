@@ -1,5 +1,7 @@
 # URL Shortener
 
+[![Tests](https://github.com/vitorjoseph/url-shortener/actions/workflows/tests.yml/badge.svg)](https://github.com/vitorjoseph/url-shortener/actions/workflows/tests.yml)
+
 ## Functional requirements
 
 1. **URL shortening:** given a long URL, return a much shorter URL.
