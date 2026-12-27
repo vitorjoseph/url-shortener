@@ -7,4 +7,5 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/{shortCode}', [UrlController::class, 'redirect']);
+Route::get('/{shortCode}', [UrlController::class, 'redirect'])
+    ->middleware('throttle:60,1,redirect');
