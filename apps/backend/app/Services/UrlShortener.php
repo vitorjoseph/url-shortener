@@ -7,13 +7,17 @@ use Illuminate\Support\Facades\DB;
 
 class UrlShortener
 {
-    public function __construct(private Base62 $base62) {}
+    public function __construct(
+        private IdScrambler $idScrambler,
+        private Base62 $base62,
+    ) {}
 
     public function shorten(string $originalUrl): Url
     {
         $id = DB::scalar("SELECT nextval('urls_id_seq')");
 
-        $shortCode = $this->base62->encode($id);
+        $number = $this->idScrambler->scramble($id);
+        $shortCode = $this->base62->encode($number);
 
         return Url::create([
             'id' => $id,

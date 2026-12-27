@@ -15,6 +15,7 @@ class UrlTest extends TestCase
         $response = $this->post('/api/urls', ['url' => 'https://example.com']);
 
         $response->assertStatus(201);
+        $this->assertSame(7, strlen($response->json('short_code')));
 
         $this->assertDatabaseHas('urls', [
             'original_url' => 'https://example.com',
