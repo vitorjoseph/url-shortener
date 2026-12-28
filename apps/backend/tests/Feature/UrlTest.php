@@ -59,4 +59,19 @@ class UrlTest extends TestCase
         $response = $this->post('/api/urls', ['url' => 'banana']);
         $response->assertStatus(429);
     }
+
+    public function test_opens_cached_url_without_database(): void
+    {
+        $url = Url::create([
+            'original_url' => 'https://example.com',
+            'short_code' => 'abc123',
+        ]);
+
+        $this->get('/abc123');
+        $url->delete();
+
+        $response = $this->get('/abc123');
+
+        $response->assertRedirect('https://example.com');
+    }
 }

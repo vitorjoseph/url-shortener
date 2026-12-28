@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Url;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class UrlShortener
@@ -24,5 +25,12 @@ class UrlShortener
             'original_url' => $originalUrl,
             'short_code' => $shortCode,
         ]);
+    }
+
+    public function findOriginalUrl(string $shortCode): string
+    {
+        return Cache::remember("url:{$shortCode}", now()->addDay(), function () use ($shortCode) {
+            return Url::where('short_code', $shortCode)->firstOrFail()->original_url;
+        });
     }
 }

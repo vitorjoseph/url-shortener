@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Url;
 use App\Services\UrlShortener;
 use Illuminate\Http\Request;
 
@@ -23,8 +22,6 @@ class UrlController extends Controller
 
     public function redirect(string $shortCode)
     {
-        $url = Url::where('short_code', $shortCode)->firstOrFail();
-
-        return redirect()->away($url->original_url);
+        return redirect()->away($this->urlShortener->findOriginalUrl($shortCode));
     }
 }
