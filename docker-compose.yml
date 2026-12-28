@@ -37,9 +37,48 @@ services:
   redis-cache:
     image: redis:8
     command: redis-server --maxmemory 25gb --maxmemory-policy allkeys-lru
+    networks:
+      default:
+        ipv4_address: 10.10.10.101
+
+  redis-cache-replica:
+    image: redis:8
+    command: redis-server --maxmemory 25gb --maxmemory-policy allkeys-lru --replicaof 10.10.10.101 6379
+    networks:
+      default:
+        ipv4_address: 10.10.10.102
 
   redis-limiter:
     image: redis:8
+    networks:
+      default:
+        ipv4_address: 10.10.10.201
+
+  redis-limiter-replica:
+    image: redis:8
+    command: redis-server --replicaof 10.10.10.201 6379
+    networks:
+      default:
+        ipv4_address: 10.10.10.202
+
+  redis-sentinel:
+    image: redis:8
+    command: sh -c "cp /sentinel.conf /tmp/sentinel.conf && redis-sentinel /tmp/sentinel.conf"
+    volumes:
+      - ./docker/sentinel.conf:/sentinel.conf:ro
+    deploy:
+      replicas: 3
+    depends_on:
+      - redis-cache
+      - redis-cache-replica
+      - redis-limiter
+      - redis-limiter-replica
 
 volumes:
   postgres_data:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.10.10.0/24
