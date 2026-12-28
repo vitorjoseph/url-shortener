@@ -1,27 +1,31 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('urls', function (Blueprint $table) {
-            $table->id();
-            $table->text('original_url');
-            $table->string('short_code', 7)->unique();
-            $table->timestamps();
-        });
+        DB::statement('
+            CREATE TABLE urls (
+                id bigserial NOT NULL,
+                original_url text NOT NULL,
+                short_code varchar(7) PRIMARY KEY,
+                created_at timestamp(0),
+                updated_at timestamp(0)
+            ) PARTITION BY HASH (short_code)
+        ');
+
+        for ($i = 0; $i < 16; $i++) {
+            DB::statement("
+                CREATE TABLE urls_{$i} PARTITION OF urls
+                FOR VALUES WITH (MODULUS 16, REMAINDER {$i})
+            ");
+        }
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('urls');
