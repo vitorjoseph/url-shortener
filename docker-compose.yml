@@ -24,7 +24,12 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-  redis:
+
+  redis-cache:
+    image: redis:8
+    command: redis-server --maxmemory 25gb --maxmemory-policy allkeys-lru
+
+  redis-limiter:
     image: redis:8
 
 volumes:
