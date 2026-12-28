@@ -148,7 +148,6 @@ return [
         'client' => env('REDIS_CLIENT', 'phpredis'),
 
         'options' => [
-            'cluster' => env('REDIS_CLUSTER', 'redis'),
             'prefix' => env('REDIS_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-database-'),
             'persistent' => env('REDIS_PERSISTENT', false),
         ],
@@ -167,23 +166,29 @@ return [
         ],
 
         'cache' => [
-            'url' => env('REDIS_URL'),
-            'host' => env('REDIS_HOST', '127.0.0.1'),
-            'username' => env('REDIS_USERNAME'),
-            'password' => env('REDIS_PASSWORD'),
-            'port' => env('REDIS_PORT', '6379'),
-            'database' => env('REDIS_CACHE_DB', '1'),
-            'max_retries' => env('REDIS_MAX_RETRIES', 3),
-            'backoff_algorithm' => env('REDIS_BACKOFF_ALGORITHM', 'decorrelated_jitter'),
-            'backoff_base' => env('REDIS_BACKOFF_BASE', 100),
-            'backoff_cap' => env('REDIS_BACKOFF_CAP', 1000),
+            ['host' => env('REDIS_SENTINEL_HOST', '127.0.0.1'), 'port' => 26379],
+            'options' => [
+                'replication' => 'sentinel',
+                'service' => 'cache',
+                'parameters' => [
+                    'password' => env('REDIS_PASSWORD'),
+                    'database' => env('REDIS_CACHE_DB', '1'),
+                    'timeout' => 1,
+                ],
+            ],
         ],
 
         'limiter' => [
-            'host' => env('REDIS_LIMITER_HOST', '127.0.0.1'),
-            'password' => env('REDIS_PASSWORD'),
-            'port' => env('REDIS_PORT', '6379'),
-            'database' => '0',
+            ['host' => env('REDIS_SENTINEL_HOST', '127.0.0.1'), 'port' => 26379],
+            'options' => [
+                'replication' => 'sentinel',
+                'service' => 'limiter',
+                'parameters' => [
+                    'password' => env('REDIS_PASSWORD'),
+                    'database' => '0',
+                    'timeout' => 1,
+                ],
+            ],
         ],
 
     ],
