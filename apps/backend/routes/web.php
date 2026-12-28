@@ -8,4 +8,5 @@ Route::get('/', function () {
 });
 
 Route::get('/{shortCode}', [UrlController::class, 'redirect'])
+    ->withoutMiddleware('web')
     ->middleware('throttle:60,1,redirect');
