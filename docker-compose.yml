@@ -20,6 +20,7 @@ services:
 
   postgres:
     image: postgres:18
+    command: postgres -c hba_file=/etc/postgresql/pg_hba.conf
     environment:
       POSTGRES_DB: url_shortener
       POSTGRES_USER: postgres
@@ -28,11 +29,28 @@ services:
       - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
+      - ./docker/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./docker/replicator.sql:/docker-entrypoint-initdb.d/replicator.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d url_shortener"]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  postgres-replica:
+    image: postgres:18
+    user: postgres
+    command: bash -c "test -s $$PGDATA/PG_VERSION || pg_basebackup -h postgres -U replicator -D $$PGDATA -R && exec postgres"
+    environment:
+      PGPASSWORD: replicator
+    volumes:
+      - postgres_replica_data:/var/lib/postgresql
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      default:
+        ipv4_address: 10.10.10.52
 
   redis-cache:
     image: redis:8
@@ -74,11 +92,12 @@ services:
       - redis-limiter
       - redis-limiter-replica
 
-volumes:
-  postgres_data:
-
 networks:
   default:
     ipam:
       config:
         - subnet: 10.10.10.0/24
+
+volumes:
+  postgres_data:
+  postgres_replica_data:
