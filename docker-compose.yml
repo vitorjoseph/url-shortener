@@ -1,3 +1,13 @@
+x-backend: &backend
+  build: ./apps/backend
+  volumes:
+    - ./apps/backend:/app
+  depends_on:
+    haproxy:
+      condition: service_healthy
+    redis-sentinel:
+      condition: service_started
+
 x-postgres: &postgres
   build:
     context: ./docker
@@ -27,14 +37,15 @@ services:
       - backend
 
   backend:
-    build: ./apps/backend
+    <<: *backend
     deploy:
       replicas: 3
-    volumes:
-      - ./apps/backend:/app
-    depends_on:
-      haproxy:
-        condition: service_healthy
+
+  worker:
+    <<: *backend
+    command: php artisan schedule:work
+    deploy:
+      replicas: 2
 
   haproxy:
     image: haproxy:lts-alpine
