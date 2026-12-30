@@ -1,3 +1,21 @@
+x-postgres: &postgres
+  build:
+    context: ./docker
+    dockerfile: patroni.Dockerfile
+  depends_on:
+    - etcd-1
+    - etcd-2
+    - etcd-3
+
+x-etcd: &etcd
+  image: quay.io/coreos/etcd:v3.6.18
+
+x-etcd-environment: &etcd-environment
+  ETCD_DATA_DIR: /etcd-data
+  ETCD_LISTEN_CLIENT_URLS: http://0.0.0.0:2379
+  ETCD_LISTEN_PEER_URLS: http://0.0.0.0:2380
+  ETCD_INITIAL_CLUSTER: etcd-1=http://etcd-1:2380,etcd-2=http://etcd-2:2380,etcd-3=http://etcd-3:2380
+
 services:
   nginx:
     image: nginx:1-alpine
@@ -15,42 +33,81 @@ services:
     volumes:
       - ./apps/backend:/app
     depends_on:
-      postgres:
+      haproxy:
         condition: service_healthy
 
-  postgres:
-    image: postgres:18
-    command: postgres -c hba_file=/etc/postgresql/pg_hba.conf
-    environment:
-      POSTGRES_DB: url_shortener
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+  haproxy:
+    image: haproxy:lts-alpine
+    deploy:
+      replicas: 2
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:5433-5434:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql
-      - ./docker/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
-      - ./docker/replicator.sql:/docker-entrypoint-initdb.d/replicator.sql:ro
+      - ./docker/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      - postgres-1
+      - postgres-2
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d url_shortener"]
+      test: wget -q --spider -T 1 http://10.10.10.51:8008/primary || wget -q --spider -T 1 http://10.10.10.52:8008/primary
       interval: 5s
       timeout: 3s
-      retries: 10
+      retries: 24
 
-  postgres-replica:
-    image: postgres:18
-    user: postgres
-    command: bash -c "test -s $$PGDATA/PG_VERSION || pg_basebackup -h postgres -U replicator -D $$PGDATA -R && exec postgres"
+  postgres-1:
+    <<: *postgres
     environment:
-      PGPASSWORD: replicator
+      PATRONI_NAME: postgres-1
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: 10.10.10.51:5432
+      PATRONI_RESTAPI_CONNECT_ADDRESS: 10.10.10.51:8008
     volumes:
-      - postgres_replica_data:/var/lib/postgresql
-    depends_on:
-      postgres:
-        condition: service_healthy
+      - ./docker/patroni.yml:/etc/patroni.yml:ro
+      - postgres_1_data:/var/lib/postgresql
+    networks:
+      default:
+        ipv4_address: 10.10.10.51
+
+  postgres-2:
+    <<: *postgres
+    environment:
+      PATRONI_NAME: postgres-2
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: 10.10.10.52:5432
+      PATRONI_RESTAPI_CONNECT_ADDRESS: 10.10.10.52:8008
+    volumes:
+      - ./docker/patroni.yml:/etc/patroni.yml:ro
+      - postgres_2_data:/var/lib/postgresql
     networks:
       default:
         ipv4_address: 10.10.10.52
+
+  etcd-1:
+    <<: *etcd
+    environment:
+      <<: *etcd-environment
+      ETCD_NAME: etcd-1
+      ETCD_ADVERTISE_CLIENT_URLS: http://etcd-1:2379
+      ETCD_INITIAL_ADVERTISE_PEER_URLS: http://etcd-1:2380
+    volumes:
+      - etcd_1_data:/etcd-data
+
+  etcd-2:
+    <<: *etcd
+    environment:
+      <<: *etcd-environment
+      ETCD_NAME: etcd-2
+      ETCD_ADVERTISE_CLIENT_URLS: http://etcd-2:2379
+      ETCD_INITIAL_ADVERTISE_PEER_URLS: http://etcd-2:2380
+    volumes:
+      - etcd_2_data:/etcd-data
+
+  etcd-3:
+    <<: *etcd
+    environment:
+      <<: *etcd-environment
+      ETCD_NAME: etcd-3
+      ETCD_ADVERTISE_CLIENT_URLS: http://etcd-3:2379
+      ETCD_INITIAL_ADVERTISE_PEER_URLS: http://etcd-3:2380
+    volumes:
+      - etcd_3_data:/etcd-data
 
   redis-cache:
     image: redis:8
@@ -99,5 +156,8 @@ networks:
         - subnet: 10.10.10.0/24
 
 volumes:
-  postgres_data:
-  postgres_replica_data:
+  postgres_1_data:
+  postgres_2_data:
+  etcd_1_data:
+  etcd_2_data:
+  etcd_3_data:
