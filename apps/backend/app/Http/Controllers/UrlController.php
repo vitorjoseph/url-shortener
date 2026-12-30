@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ClickCounter;
 use App\Services\UrlShortener;
 use Illuminate\Http\Request;
 
 class UrlController extends Controller
 {
-    public function __construct(private UrlShortener $urlShortener) {}
+    public function __construct(
+        private UrlShortener $urlShortener,
+        private ClickCounter $clickCounter,
+    ) {}
 
     public function store(Request $request)
     {
@@ -22,6 +26,9 @@ class UrlController extends Controller
 
     public function redirect(string $shortCode)
     {
-        return redirect()->away($this->urlShortener->findOriginalUrl($shortCode));
+        $originalUrl = $this->urlShortener->findOriginalUrl($shortCode);
+        $this->clickCounter->add($shortCode);
+
+        return redirect()->away($originalUrl);
     }
 }
