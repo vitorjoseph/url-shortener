@@ -58,8 +58,9 @@ services:
     depends_on:
       - postgres-1
       - postgres-2
+      - postgres-3
     healthcheck:
-      test: wget -q --spider -T 1 http://10.10.10.51:8008/primary || wget -q --spider -T 1 http://10.10.10.52:8008/primary
+      test: wget -q --spider -T 1 http://10.10.10.51:8008/primary || wget -q --spider -T 1 http://10.10.10.52:8008/primary || wget -q --spider -T 1 http://10.10.10.53:8008/primary
       interval: 5s
       timeout: 3s
       retries: 24
@@ -89,6 +90,19 @@ services:
     networks:
       default:
         ipv4_address: 10.10.10.52
+
+  postgres-3:
+    <<: *postgres
+    environment:
+      PATRONI_NAME: postgres-3
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: 10.10.10.53:5432
+      PATRONI_RESTAPI_CONNECT_ADDRESS: 10.10.10.53:8008
+    volumes:
+      - ./docker/patroni.yml:/etc/patroni.yml:ro
+      - postgres_3_data:/var/lib/postgresql
+    networks:
+      default:
+        ipv4_address: 10.10.10.53
 
   etcd-1:
     <<: *etcd
@@ -169,6 +183,7 @@ networks:
 volumes:
   postgres_1_data:
   postgres_2_data:
+  postgres_3_data:
   etcd_1_data:
   etcd_2_data:
   etcd_3_data:
