@@ -1,3 +1,13 @@
+x-backend: &backend
+  build: ./apps/backend
+  volumes:
+    - ./apps/backend:/app
+  depends_on:
+    haproxy:
+      condition: service_healthy
+    redis-sentinel:
+      condition: service_started
+
 x-postgres: &postgres
   build:
     context: ./docker
@@ -27,14 +37,15 @@ services:
       - backend
 
   backend:
-    build: ./apps/backend
+    <<: *backend
     deploy:
       replicas: 3
-    volumes:
-      - ./apps/backend:/app
-    depends_on:
-      haproxy:
-        condition: service_healthy
+
+  worker:
+    <<: *backend
+    command: php artisan schedule:work
+    deploy:
+      replicas: 2
 
   haproxy:
     image: haproxy:lts-alpine
@@ -123,13 +134,13 @@ services:
       default:
         ipv4_address: 10.10.10.102
 
-  redis-limiter:
+  redis-counters:
     image: redis:8
     networks:
       default:
         ipv4_address: 10.10.10.201
 
-  redis-limiter-replica:
+  redis-counters-replica:
     image: redis:8
     command: redis-server --replicaof 10.10.10.201 6379
     networks:
@@ -146,8 +157,8 @@ services:
     depends_on:
       - redis-cache
       - redis-cache-replica
-      - redis-limiter
-      - redis-limiter-replica
+      - redis-counters
+      - redis-counters-replica
 
 networks:
   default:

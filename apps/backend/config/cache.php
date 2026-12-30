@@ -88,7 +88,7 @@ return [
 
         'limiter' => [
             'driver' => 'redis',
-            'connection' => 'limiter',
+            'connection' => 'counters',
         ],
 
         'dynamodb' => [

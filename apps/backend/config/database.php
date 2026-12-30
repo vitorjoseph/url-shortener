@@ -179,11 +179,11 @@ return [
             ],
         ],
 
-        'limiter' => [
+        'counters' => [
             ['host' => env('REDIS_SENTINEL_HOST', '127.0.0.1'), 'port' => 26379],
             'options' => [
                 'replication' => 'sentinel',
-                'service' => 'limiter',
+                'service' => 'counters',
                 'parameters' => [
                     'password' => env('REDIS_PASSWORD'),
                     'database' => '0',
