@@ -123,13 +123,13 @@ services:
       default:
         ipv4_address: 10.10.10.102
 
-  redis-limiter:
+  redis-counters:
     image: redis:8
     networks:
       default:
         ipv4_address: 10.10.10.201
 
-  redis-limiter-replica:
+  redis-counters-replica:
     image: redis:8
     command: redis-server --replicaof 10.10.10.201 6379
     networks:
@@ -146,8 +146,8 @@ services:
     depends_on:
       - redis-cache
       - redis-cache-replica
-      - redis-limiter
-      - redis-limiter-replica
+      - redis-counters
+      - redis-counters-replica
 
 networks:
   default:
