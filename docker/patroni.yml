@@ -9,6 +9,7 @@ restapi:
 bootstrap:
   dcs:
     synchronous_mode: true
+    synchronous_mode_strict: true
     failsafe_mode: true
     postgresql:
       use_pg_rewind: true
@@ -32,3 +33,4 @@ postgresql:
     - host replication replicator 127.0.0.1/32 scram-sha-256
     - host replication replicator 10.10.10.51/32 scram-sha-256
     - host replication replicator 10.10.10.52/32 scram-sha-256
+    - host replication replicator 10.10.10.53/32 scram-sha-256
