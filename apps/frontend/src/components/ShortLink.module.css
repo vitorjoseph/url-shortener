@@ -1,0 +1,59 @@
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  min-height: 3.5rem;
+}
+
+.link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--link);
+  font-family: var(--code-font);
+  text-decoration: none;
+}
+
+.host {
+  color: var(--muted);
+}
+
+.code {
+  display: flex;
+  gap: 0.25rem;
+  font-size: clamp(1.75rem, 8vw, 2.75rem);
+  line-height: 1.2;
+}
+
+/* Seven places, always visible: the link underline split into one piece per character. */
+.character {
+  width: 1.15ch;
+  height: 1.3em;
+  border-bottom: 3px solid var(--line);
+  text-align: center;
+  white-space: pre;
+}
+
+.link[href] .character {
+  border-color: currentColor;
+  animation: arrive 0.3s ease-out backwards;
+}
+
+.link[href]:hover {
+  color: var(--visited);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link[href] .character {
+    animation: none;
+  }
+}

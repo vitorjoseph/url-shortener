@@ -1,0 +1,13 @@
+.copy,
+.copied {
+  min-width: 6rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid currentColor;
+  background: transparent;
+  color: var(--link);
+  font-weight: 600;
+}
+
+.copied {
+  color: var(--visited);
+}
