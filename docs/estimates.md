@@ -66,4 +66,4 @@ A day has 86,400 seconds. It is rounded to 100,000, and 15% is added at the end 
 | Writes | 100 million ÷ 100,000 = 1,000 | **1,150 per second** |
 | Reads | 1,000 × 10 = 10,000 | **11,500 per second** |
 
-These are daily averages. Peak traffic can be 2 to 3 times higher.
+These are daily averages, so the busiest hours are above them.
