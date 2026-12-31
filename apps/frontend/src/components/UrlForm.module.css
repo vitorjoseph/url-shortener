@@ -1,0 +1,45 @@
+.form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 0.75rem;
+}
+
+.label {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+.input {
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--text);
+  background: transparent;
+  color: inherit;
+}
+
+.input::placeholder {
+  color: var(--muted);
+}
+
+.button {
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  background: var(--link);
+  color: var(--background);
+  font-weight: 600;
+}
+
+.button:hover {
+  background: var(--visited);
+}
+
+.button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+@media (max-width: 32rem) {
+  .form {
+    grid-template-columns: 1fr;
+  }
+}

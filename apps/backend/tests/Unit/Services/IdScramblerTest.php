@@ -30,6 +30,7 @@ class IdScramblerTest extends TestCase
     public function test_requires_a_key(): void
     {
         $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('SHORT_CODE_KEY is not set');
 
         (new IdScrambler(''))->scramble(1);
     }
