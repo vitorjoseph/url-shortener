@@ -4,6 +4,8 @@
 
 Turns a long link into a seven character one. It is a system design exercise put into practice, designed for **100 million new links a day**, kept for 10 years, available 24/7.
 
+**Try it: [encurtei.duckdns.org](https://encurtei.duckdns.org)**
+
 ![Page with a long link and the short link created from it](docs/images/page.png)
 
 Built with Laravel, React, PostgreSQL, Redis, Nginx, HAProxy, Patroni, etcd and Docker.
