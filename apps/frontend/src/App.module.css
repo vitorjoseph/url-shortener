@@ -8,6 +8,20 @@
   padding: 3rem 1.5rem;
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand img {
+  width: 2rem;
+  height: 2rem;
+}
+
 .title {
   font-size: clamp(1.75rem, 8.4vw, 4.375rem);
   font-weight: 750;

@@ -1,6 +1,7 @@
 import styles from './App.module.css';
 import { ShortLink } from './components/ShortLink';
 import { UrlForm } from './components/UrlForm';
+import logo from './favicon.svg';
 import { useShortCode } from './hooks/useShortCode';
 
 export function App() {
@@ -8,6 +9,11 @@ export function App() {
 
   return (
     <main className={styles.page}>
+      <p className={styles.brand}>
+        <img src={logo} alt="" />
+        encurtei
+      </p>
+
       <h1 className={styles.title}>
         Long link in,
         <br />
