@@ -28,7 +28,7 @@ x-etcd-environment: &etcd-environment
 
 services:
   nginx:
-    image: nginx:1-alpine
+    build: ./apps/frontend
     ports:
       - "127.0.0.1:8080:80"
     volumes:
