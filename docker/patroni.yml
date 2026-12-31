@@ -23,10 +23,8 @@ postgresql:
   authentication:
     superuser:
       username: postgres
-      password: postgres
     replication:
       username: replicator
-      password: replicator
   pg_hba:
     - local all all trust
     - host all all all scram-sha-256

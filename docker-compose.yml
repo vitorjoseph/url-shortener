@@ -1,5 +1,8 @@
 x-backend: &backend
   build: ./apps/backend
+  restart: ${RESTART:-no}
+  environment:
+    DB_PASSWORD: ${DB_PASSWORD:-postgres}
   volumes:
     - ./apps/backend:/app
   depends_on:
@@ -12,13 +15,19 @@ x-postgres: &postgres
   build:
     context: ./docker
     dockerfile: patroni.Dockerfile
+  restart: ${RESTART:-no}
   depends_on:
     - etcd-1
     - etcd-2
     - etcd-3
 
+x-postgres-environment: &postgres-environment
+  PATRONI_SUPERUSER_PASSWORD: ${DB_PASSWORD:-postgres}
+  PATRONI_REPLICATION_PASSWORD: ${REPLICATION_PASSWORD:-replicator}
+
 x-etcd: &etcd
   image: quay.io/coreos/etcd:v3.6.18
+  restart: ${RESTART:-no}
 
 x-etcd-environment: &etcd-environment
   ETCD_DATA_DIR: /etcd-data
@@ -29,6 +38,7 @@ x-etcd-environment: &etcd-environment
 services:
   nginx:
     build: ./apps/frontend
+    restart: ${RESTART:-no}
     ports:
       - "127.0.0.1:8080:80"
     volumes:
@@ -49,6 +59,7 @@ services:
 
   haproxy:
     image: haproxy:lts-alpine
+    restart: ${RESTART:-no}
     deploy:
       replicas: 2
     ports:
@@ -68,6 +79,7 @@ services:
   postgres-1:
     <<: *postgres
     environment:
+      <<: *postgres-environment
       PATRONI_NAME: postgres-1
       PATRONI_POSTGRESQL_CONNECT_ADDRESS: 10.10.10.51:5432
       PATRONI_RESTAPI_CONNECT_ADDRESS: 10.10.10.51:8008
@@ -81,6 +93,7 @@ services:
   postgres-2:
     <<: *postgres
     environment:
+      <<: *postgres-environment
       PATRONI_NAME: postgres-2
       PATRONI_POSTGRESQL_CONNECT_ADDRESS: 10.10.10.52:5432
       PATRONI_RESTAPI_CONNECT_ADDRESS: 10.10.10.52:8008
@@ -94,6 +107,7 @@ services:
   postgres-3:
     <<: *postgres
     environment:
+      <<: *postgres-environment
       PATRONI_NAME: postgres-3
       PATRONI_POSTGRESQL_CONNECT_ADDRESS: 10.10.10.53:5432
       PATRONI_RESTAPI_CONNECT_ADDRESS: 10.10.10.53:8008
@@ -136,6 +150,7 @@ services:
 
   redis-cache:
     image: redis:8
+    restart: ${RESTART:-no}
     command: redis-server --maxmemory 25gb --maxmemory-policy allkeys-lru
     networks:
       default:
@@ -143,6 +158,7 @@ services:
 
   redis-cache-replica:
     image: redis:8
+    restart: ${RESTART:-no}
     command: redis-server --maxmemory 25gb --maxmemory-policy allkeys-lru --replicaof 10.10.10.101 6379
     networks:
       default:
@@ -150,12 +166,14 @@ services:
 
   redis-counters:
     image: redis:8
+    restart: ${RESTART:-no}
     networks:
       default:
         ipv4_address: 10.10.10.201
 
   redis-counters-replica:
     image: redis:8
+    restart: ${RESTART:-no}
     command: redis-server --replicaof 10.10.10.201 6379
     networks:
       default:
@@ -163,6 +181,7 @@ services:
 
   redis-sentinel:
     image: redis:8
+    restart: ${RESTART:-no}
     command: sh -c "cp /sentinel.conf /tmp/sentinel.conf && redis-sentinel /tmp/sentinel.conf"
     volumes:
       - ./docker/sentinel.conf:/sentinel.conf:ro
