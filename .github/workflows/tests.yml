@@ -29,3 +29,8 @@ jobs:
 
       - name: Run the tests
         run: docker compose run --rm backend php artisan test
+
+      - name: Build the front end and run its tests
+        run: |
+          docker build --target build --tag frontend apps/frontend
+          docker run --rm frontend npm test
