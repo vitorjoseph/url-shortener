@@ -5,7 +5,7 @@ import logo from './favicon.svg';
 import { useShortCode } from './hooks/useShortCode';
 
 export function App() {
-  const { shortCode, error, isLoading, shorten } = useShortCode();
+  const { shortCode, shortenedUrl, error, isLoading, shorten } = useShortCode();
 
   return (
     <main className={styles.page}>
@@ -20,7 +20,7 @@ export function App() {
         seven characters out.
       </h1>
 
-      <UrlForm isLoading={isLoading} onSubmit={shorten} />
+      <UrlForm isLoading={isLoading} shortenedUrl={shortenedUrl} onSubmit={shorten} />
       {error && (
         <p className={styles.error} role="alert">
           {error}

@@ -3,10 +3,11 @@ import styles from './UrlForm.module.css';
 
 type Props = {
   isLoading: boolean;
+  shortenedUrl?: string;
   onSubmit: (url: string) => void;
 };
 
-export function UrlForm({ isLoading, onSubmit }: Props) {
+export function UrlForm({ isLoading, shortenedUrl, onSubmit }: Props) {
   const [url, setUrl] = useState('');
 
   function handleSubmit(event: FormEvent) {
@@ -29,7 +30,7 @@ export function UrlForm({ isLoading, onSubmit }: Props) {
         value={url}
         onChange={(event) => setUrl(event.target.value)}
       />
-      <button className={styles.button} disabled={isLoading}>
+      <button className={styles.button} disabled={isLoading || url === shortenedUrl}>
         Shorten
       </button>
     </form>
