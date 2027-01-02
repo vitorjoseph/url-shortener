@@ -29,12 +29,12 @@
   font-weight: 600;
 }
 
-.button:hover {
+.button:hover:enabled {
   background: var(--visited);
 }
 
 .button:disabled {
-  cursor: progress;
+  cursor: not-allowed;
   opacity: 0.6;
 }
 
